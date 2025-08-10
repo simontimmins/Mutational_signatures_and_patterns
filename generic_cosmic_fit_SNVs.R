@@ -14,10 +14,14 @@ library("BSgenome.Hsapiens.UCSC.hg38", lib = "/exports/igmm/eddie/semple-lab/sti
 args = commandArgs(trailingOnly=TRUE)
 
 refit_SNV_path=args[1]
+print("refit_SNV_path")
+print(refit_SNV_path)
 #refit_SNV_path="/exports/igmm/eddie/semple-lab/stimmins/recombination/seg/snv_analysis/nonrecomb_snvs_spermatozoa_fps_chr1.vcf"
 tissue_name=args[2]
-
+print("tissue_name")
+print(tissue_name)
 var=args[3]
+print(var)
 overall_name=paste0(tissue_name, "_", var)
 snvs<-read_vcfs_as_granges(refit_SNV_path, "overall_name", ref_genome)
 
@@ -38,7 +42,8 @@ print("got seqs")
 #use as input for trinucleotide frequency thing
 
 n_3nt_freqs<-trinucleotideFrequency(seqs, as.prob=TRUE)
-
+print("head n_3nt_freqs")
+head(n_3nt_freqs)
 no_regions<-strtoi(dim(n_3nt_freqs)[1])
 tri_nt_freqs<-colSums(n_3nt_freqs)/strtoi(dim(n_3nt_freqs)[1])
 #returns vector of frequencies averaged for number of regions
@@ -61,6 +66,11 @@ trint_mat<-trint_from_mut(mut_mat)
 print("made tinrt mat")
 normalise_matrix<-function(mut_mat, tri_nt_freqs, sample){
   trint_mat<-trint_from_mut(mut_mat)
+  print(head(trint_mat))
+  print("dim trint mat")
+  print(dim(trint_mat))
+  print("dim tri nt freqs")
+  print(dim(tri_nt_freqs))
   norm_intermediate=c()
   for (i in 1:96){
     orig=colnames(trint_mat)[i]
@@ -78,6 +88,7 @@ normalise_matrix<-function(mut_mat, tri_nt_freqs, sample){
 }
 
 normed_mut_matrix<-t(normalise_matrix(mut_mat, tri_nt_freqs, name))
+print(head(normed_mut_matrix))
 normed_name=paste0("normed_mut_matrix_", overall_name)
 print("normed_name")
 normed_mut_matrix.df<-data.frame(normed_mut_matrix)
