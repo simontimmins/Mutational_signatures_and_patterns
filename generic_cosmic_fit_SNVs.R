@@ -47,9 +47,15 @@ head(n_3nt_freqs)
 no_regions<-strtoi(dim(n_3nt_freqs)[1])
 print("no regions for tri_nt freqs")
 print(no_regions)
+print("colSums(n_3nt_freqs)")
+print(colSums(n_3nt_freqs))
+print("division:")
+print(colSums(n_3nt_freqs)/strtoi(dim(n_3nt_freqs)[1]))
 tri_nt_freqs<-colSums(n_3nt_freqs)/strtoi(dim(n_3nt_freqs)[1])
 print("dim tri_nt_freqs:")
 dim(tri_nt_freqs)
+print("head(tri_nt_freqs)")
+head(tri_nt_freqs)
 #returns vector of frequencies averaged for number of regions
 
 #then I think I would divide both the matrix of mutations and counts and the matrix of signatures??
@@ -93,13 +99,14 @@ normalise_matrix<-function(mut_mat, tri_nt_freqs, sample){
 
 normed_mut_matrix<-t(normalise_matrix(mut_mat, tri_nt_freqs, overall_name))
 print(head(normed_mut_matrix))
-normed_name=paste0("normed_mut_matrix_", overall_name)
-print("normed_name")
+normed_name=paste0("normed_mut_matrix_", overall_name, ".csv")
+print("normed_name:")
+print(normed_name)
 normed_mut_matrix.df<-data.frame(normed_mut_matrix)
 write.csv(normed_mut_matrix.df, file=normed_name)
 print("matrix normlaised")
 #if already present, can just read in this file
-normed_mut_matrix_total<-read.csv("normed_name", header=TRUE)
+normed_mut_matrix_total<-read.csv(normed_name, header=TRUE)
 normed_mut_matrix<-data.frame(normed_mut_matrix_total[,2])
 normed_mut_matrix<-data.frame(normed_mut_matrix_total[,2])
 rownames(normed_mut_matrix)=normed_mut_matrix_total[,1]
