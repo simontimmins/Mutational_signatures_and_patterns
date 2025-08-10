@@ -45,7 +45,11 @@ n_3nt_freqs<-trinucleotideFrequency(seqs, as.prob=TRUE)
 print("head n_3nt_freqs")
 head(n_3nt_freqs)
 no_regions<-strtoi(dim(n_3nt_freqs)[1])
+print("no regions for tri_nt freqs")
+print(no_regions)
 tri_nt_freqs<-colSums(n_3nt_freqs)/strtoi(dim(n_3nt_freqs)[1])
+print("dim tri_nt_freqs:")
+dim(tri_nt_freqs)
 #returns vector of frequencies averaged for number of regions
 
 #then I think I would divide both the matrix of mutations and counts and the matrix of signatures??
@@ -87,7 +91,7 @@ normalise_matrix<-function(mut_mat, tri_nt_freqs, sample){
   return(normalised_mut_mat)
 }
 
-normed_mut_matrix<-t(normalise_matrix(mut_mat, tri_nt_freqs, name))
+normed_mut_matrix<-t(normalise_matrix(mut_mat, tri_nt_freqs, overall_name))
 print(head(normed_mut_matrix))
 normed_name=paste0("normed_mut_matrix_", overall_name)
 print("normed_name")
