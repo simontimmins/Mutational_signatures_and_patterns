@@ -1,5 +1,5 @@
 library(vrnmf, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
-ref_genome<-"BSgenome.Hsapiens.UCSC.hg38"
+ref_genome<-"BSgenome.Hsapiens.UCSC.hg38.masked"
 library('quadprog', lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library('lpSolveAPI', lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(tidyverse, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
@@ -10,7 +10,7 @@ library(ref_genome, character.only = TRUE, lib="/exports/igmm/eddie/semple-lab/s
 library('spacemut',lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library('Biostrings', lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library('rtracklayer', lib="/exports/igmm/eddie/semple-lab/stimmins/R")
-library("BSgenome.Hsapiens.UCSC.hg38", lib = "/exports/igmm/eddie/semple-lab/stimmins/R")
+library("BSgenome.Hsapiens.UCSC.hg38.masked", lib = "/exports/igmm/eddie/semple-lab/stimmins/R")
 args = commandArgs(trailingOnly=TRUE)
 
 refit_SNV_path=args[1]
@@ -36,7 +36,7 @@ signatures_GRCh38 = get_known_signatures(genome = "GRCh38")
 peaks_path=args[4]
 peaks<-import.bed(peaks_path)
 print("peaks_inported")
-seqs<-getSeq(BSgenome.Hsapiens.UCSC.hg38, peaks)
+seqs<-getSeq(BSgenome.Hsapiens.UCSC.hg38.masked, peaks)
 print("got seqs")
 #generates DNAStringSet object of length 240874
 #use as input for trinucleotide frequency thing
