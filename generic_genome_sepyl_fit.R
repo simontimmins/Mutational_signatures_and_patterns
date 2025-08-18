@@ -14,7 +14,8 @@ refit_SNV_path=args[1]
 #refit_SNV_path="/exports/igmm/eddie/semple-lab/stimmins/recombination/seg/snv_analysis/nonrecomb_snvs_spermatozoa_fps_chr1.vcf"
 tissue_name=args[2]
 overall_name=paste0(refit_SNV_path, "_", tissue_name, "SNVs")
-print(c("overall name:"), overall_name)
+print("overall name:")
+print(overall_name)
 mut_192_smt_occurrences <- function(type_context, gr_sizes) {
 
   # These variables use non standard evaluation.
