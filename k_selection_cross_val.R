@@ -12,7 +12,9 @@ library(BSgenome, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(ref_genome, character.only = TRUE, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(MutationalPatterns, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(VariantAnnotation, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
+library(data.table)
 ref_genome <- BSgenome.Hsapiens.UCSC.hg38.masked
+
 args = commandArgs(trailingOnly=TRUE)
 vcf_hg38_path = args[1]
 name = args[2]

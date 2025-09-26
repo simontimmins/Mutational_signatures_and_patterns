@@ -142,7 +142,7 @@ print("strict fitting completed")
 
 strict_name=paste0(overall_name, "_COSMIC_sigs_contribution_strict.csv")
 write.csv(fit_res_normed_strict$fit_res$contribution, file=strict_name )
-print(strict fit written to file")
+print("strict fit written to file")
 
 strict_png_name=paste0(overall_name, "_COSMIC_sigs_contribution_strict.png")
 png(strict_png_name)

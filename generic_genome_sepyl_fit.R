@@ -240,7 +240,8 @@ three_nt_freqs<-trinucleotideFrequency(seqs, as.prob=TRUE) #as.prob shjould mean
 no_regions<-strtoi(dim(three_nt_freqs)[1])
 tri_nt_freqs<-colSums(three_nt_freqs)/strtoi(dim(three_nt_freqs)[1])
 #returns vector of frequencies averaged for number of regions
-print(c("no regions"), no_regions)
+print("no regions")
+print(no_regions)
 print("head tri_nt_freqs")
 head(tri_nt_freqs)
 dim(tri_nt_freqs)

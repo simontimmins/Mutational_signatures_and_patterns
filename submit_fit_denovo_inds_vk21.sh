@@ -9,7 +9,7 @@ source /etc/profile.d/modules.sh
 
 module load R/4.3
 #needs to be whole genome vcf as signatures are noramlised to the trinucleotide frequency of the whole genome
-vcf=oocyte_chr1_indels_singletons.headed.vcf
+vcf=vk21_gnomad_v4_chr1_indels.headed.vcf
 tissue_name="vk21_spermatogonia"
 denovo_indel_sigs=/exports/igmm/eddie/semple-lab/stimmins/mutational_patterns/denovo_matrix.tsv
 

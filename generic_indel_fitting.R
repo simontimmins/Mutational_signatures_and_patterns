@@ -20,15 +20,18 @@ ch = import.chain(path)
 vcf_fps_path_chr1<-args[1]
 print('vcf_fps_path_chr1:')
 print(vcf_fps_path_chr1)
-tissue_name=args[3]
+tissue_name=args[2]
 
 overall_name=paste0(tissue_name, "_indels")
+print(overall_name)
 hg_38_indels<-read_vcfs_as_granges(vcf_fps_path_chr1, "",BSgenome.Hsapiens.UCSC.hg38.masked,  type = "all")
 print('read in hg38 done')
 seqlevelsStyle(hg_38_indels) = "UCSC"
 hg_19_indels<-liftOver(hg_38_indels, ch)
 #vk21_grl <- read_vcfs_as_granges(vcf_vk21_path_chr1, "vk21_chr1",
 #  BSgenome.Hsapiens.UCSC.hg19,  type = "all")
+print('hg19 indels:')
+print(hg_19_indels)
 genome(hg_19_indels)='hg19'
 print('liftOver completed')
 indel_grl <- get_indel_context(hg_19_indels, ref_genome)
@@ -37,6 +40,7 @@ head(indel_grl[[1]])
 
 indel_counts <- count_indel_contexts(indel_grl)
 head(indel_counts)
+dim(indel_counts)
 rownames(indel_counts)=NULL
 
 signatures_indel = get_known_signatures(muttype = "indel")
@@ -51,7 +55,6 @@ dev.off()
 contributions_csv_name=paste0(overall_name, "_contributions.csv")
 write.csv(fit_res_indels$contributions, contributions_csv_name)
 #write.csv(fit_res_indels, "indels_cosmic_chr1_fit.csv")
-write.csv(contributions, "indels_cosmic_oocyte_fit_cont_genome.csv")
 
 fit_res_indels_strict<-fit_to_signatures_strict(indel_counts,signatures_indel , 0.004)
 print('strct refitting completed')
