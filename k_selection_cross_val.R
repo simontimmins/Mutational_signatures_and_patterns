@@ -12,18 +12,16 @@ library(BSgenome, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(ref_genome, character.only = TRUE, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(MutationalPatterns, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
 library(VariantAnnotation, lib="/exports/igmm/eddie/semple-lab/stimmins/R")
-library(data.table)
 ref_genome <- BSgenome.Hsapiens.UCSC.hg38.masked
 
-args = commandArgs(trailingOnly=TRUE)
 vcf_hg38_path = args[1]
 name = args[2]
 overall_name = paste0(name, "_indels_denovo_sigs")
 #vcf_hg38_path="2c_genome_indels_singletons.vcf"
 hg_38_indels<-read_vcfs_as_granges(vcf_hg38_path, "",BSgenome.Hsapiens.UCSC.hg38.masked,  type = "all")
 indels_hg38_chr1 = hg_38_indels[seqnames(hg_38_indels) == 'chr1']
+max_no_sigs=25
 
-#NB below function not req for this script, as splits into k folds instead
 #function to subsample granges
 split_indels_train<- function(indels_granges, ratio){
   #ratio is propotion in smaller bit of split ie test set
@@ -65,7 +63,7 @@ empty_windows_make <-function(ref_genome, width){
 #make S into "matrix" "array" where cols are indel types and rows are contributions to each signature
 #fit to test set and calculate stats:
 fit_to_test <- function(S, test_indels){
-  dn_sigs = S
+  #dn_sigs = t(S)
   print(colSums(dn_sigs)) #should sum to 1
   indel_grl <- get_indel_context(test_indels, ref_genome)
   indel_counts <- count_indel_contexts(indel_grl) #nb think I don't need to do the normalisation by number. 
@@ -149,7 +147,7 @@ split_indels_cfv<- function(indels_granges, k){
 #~~~~above is code from initial testing using 1x split~~~~
 
 
-for (k in 3:25){   #for each out of big set of possible numbers of signatures, NB cant have just 1 signature
+for (k in 3:max_no_sigs){   #for each out of big set of possible numbers of signatures, NB cant have just 1 signature
   similarity_values=data.frame()#initialise empty
   folds = 8
   k = k
@@ -161,7 +159,7 @@ for (k in 3:25){   #for each out of big set of possible numbers of signatures, N
     hg_38_indels_folded = split_indels_cfv(hg_38_indels, folds+1) #split the dataset, need to check that this is actually random and does it differently every time.
     #print(head(train))
     train = hg_38_indels_folded[hg_38_indels_folded$fold==i,] #strcitly for k fold cross val want to split into 1x test and multiple train,
-    test = hg_38_indels_folded[hg_38_indels_folded$fold==1,]    #make windows
+    test = hg_38_indels_folded[hg_38_indels_folded$fold==1,]    
     options(scipen = 999)
     S_train = train_extract(train, k, 10000000) #extract signatures using the training data
     S_train_fitted_train = fit_to_signatures(S_train, count_indel_contexts(get_indel_context(train, BSgenome.Hsapiens.UCSC.hg38.masked)) )
@@ -179,38 +177,34 @@ for (k in 3:25){   #for each out of big set of possible numbers of signatures, N
   file_name = paste0("similarity_values_",overall_name, "_", folds, "_", k, "signatures.csv")
   fwrite(similarity_values, file_name)
 }
-
-sims = data.frame(matrix(ncol=0, nrow=k))
-for (i in 3:25){
-    file = paste0("similarity_values_",overall_name, "_", i, "_", k, "signatures.csv")
+max_no_sigs=25
+folds=8
+sims = data.frame(matrix(ncol=0, nrow=8))
+for (k in 3:max_no_sigs){ #iterate over each number of signatures
+    file = paste0("similarity_values_",overall_name, "_", folds, "_", k, "signatures.csv")
     print(file)
-    col_name = paste0( i)
+    col_name = paste0(k)
     print(col_name)
     sim_vals = fread(file)
-    colnames(sim_vals) = c(col_name, "2", "3")
+    colnames(sim_vals) = c(col_name, "k", "iteration")
     #colnames(sim_vals[,1]) = col_name
     #print(colnames(sim_vals[,1]))
     sims = cbind(sims, sim_vals[,1])
     #colnames(sim_vals_comp) = c(colnames(sim_vals_comp)[1:i-1], col_name)
 }
 
-comp_name = paste0(k, "_complete_similarities.csv")
-fwrite(comp_name, sims)
+comp_name = paste0(overall_name, "_complete_similarities.csv")
+fwrite(sims, file=comp_name)
 
 means_df = data.frame(colnames(sims), apply(sims, 2, FUN=mean),apply(sims, 2, FUN=sd) )
-fwrite(paste0(k, "mean_similarities.csv"))
+colnames(means_df) = c("k", "mean", "SD")
+fwrite(means_df, file=paste0(overall_name, "mean_similarities.csv"))
 #sims = fread("/Users/s2559269/Documents/semple/mut_patterns/k/8_complete_similarities.csv")
 #means_df = fread("/Users/s2559269/Documents/semple/mut_patterns/k/8_mean_similarities.csv")
-colnames(means_df) = c("k", "mean", "SD")
-j=3
-for (i in 1:length(means_df$k)){
-    print(i)
-    print(means_df[i,1])
-    means_df[i, 1]= as.numeric(j)
-    j = 1 +j
-}
-means_df$k = as.numeric(means_df$k)
+
+
+means_df$k = as.numeric(means_df$k) #make into numeric class for plotting
 arrange(means_df, k)
 ggplot(aes(x=k, y=mean), data = means_df)+geom_line()+geom_point(color = "red")+geom_errorbar(aes(ymin = mean-SD, ymax = mean+SD), alpha = 0.2)+ylim(0.5,1)
-plot_name=("cos_sim_k_values_test.png")
+plot_name=paste0(overall_name, "cos_sim_k_values_test.png")
 ggsave(plot_name)
