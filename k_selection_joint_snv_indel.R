@@ -187,7 +187,7 @@ split_indels_cfv<- function(granges, k){
 #~~~~above is code from initial testing using 1x split~~~~
 
 
-for (k in 3:25){   #for each out of big set of possible numbers of signatures, NB cant have just 1 signature
+for (k in 3:max_no_sigs){   #for each out of big set of possible numbers of signatures, NB cant have just 1 signature
   similarity_values=data.frame()#initialise empty
   folds = 8
   k = k
@@ -218,37 +218,30 @@ for (k in 3:25){   #for each out of big set of possible numbers of signatures, N
   fwrite(similarity_values, file_name)
 }
 
-sims = data.frame(matrix(ncol=0, nrow=k))
-for (i in 3:25){
-    file = paste0("similarity_values_",overall_name, "_", i, "_", k, "signatures_joint.csv")
+sims = data.frame(matrix(ncol=0, nrow=max_no_sigs))
+for (k in 3:max_no_sigs){
+    file = paste0("similarity_values_",overall_name, "_", folds, "_", k, "signatures_joint.csv")
     print(file)
     col_name = paste0( i)
     print(col_name)
     sim_vals = fread(file)
-    colnames(sim_vals) = c(col_name, "2", "3")
+    colnames(sim_vals) = c(col_name, "k", "i")
     #colnames(sim_vals[,1]) = col_name
     #print(colnames(sim_vals[,1]))
     sims = cbind(sims, sim_vals[,1])
     #colnames(sim_vals_comp) = c(colnames(sim_vals_comp)[1:i-1], col_name)
 }
 
-comp_name = paste0(k, "_complete_similarities_joint.csv")
-fwrite(comp_name, sims)
+comp_name = paste0(overall_name, "_complete_similarities_joint.csv")
+fwrite(sims, file=comp_name)
 
 means_df = data.frame(colnames(sims), apply(sims, 2, FUN=mean),apply(sims, 2, FUN=sd) )
-fwrite(paste0(k, "mean_similarities.csv"))
+fwrite(means_df, file=paste0(overall_name, "mean_similarities.csv"))
 #sims = fread("/Users/s2559269/Documents/semple/mut_patterns/k/8_complete_similarities.csv")
 #means_df = fread("/Users/s2559269/Documents/semple/mut_patterns/k/8_mean_similarities.csv")
 colnames(means_df) = c("k", "mean", "SD")
-j=3
-for (i in 1:length(means_df$k)){
-    print(i)
-    print(means_df[i,1])
-    means_df[i, 1]= as.numeric(j)
-    j = 1 +j
-}
 means_df$k = as.numeric(means_df$k)
 arrange(means_df, k)
 ggplot(aes(x=k, y=mean), data = means_df)+geom_line()+geom_point(color = "red")+geom_errorbar(aes(ymin = mean-SD, ymax = mean+SD), alpha = 0.2)+ylim(0.5,1)
-plot_name=("cos_sim_k_values_test_joint.png")
+plot_name=paste0(overall_name, "cos_sim_k_values_test_joint.png")
 ggsave(plot_name)
