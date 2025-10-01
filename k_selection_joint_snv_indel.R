@@ -22,7 +22,7 @@ overall_name = paste0(name, "_indels_denovo_sigs")
 #vcf_hg38_path="2c_genome_indels_singletons.vcf"
 hg_38_stons<-read_vcfs_as_granges(vcf_hg38_path, "",BSgenome.Hsapiens.UCSC.hg38.masked,  type = "all")
 stons_hg38_chr1 = hg_38_stons[seqnames(hg_38_stons) == 'chr1']
-
+max_no_sigs=25
 #NB below function not req for this script, as splits into k folds instead
 #function to subsample granges
 split_stons_train<- function(granges, ratio){
